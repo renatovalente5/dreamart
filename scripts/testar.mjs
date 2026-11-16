@@ -960,6 +960,69 @@ await construcao(
   },
 );
 
+/* Os parágrafos partidos no <main> de uma página: o texto que fica solto num bloco de texto (.prosa, onde
+   entra o Markdown), fora de um <p>, de um título ou de uma lista (um parágrafo que perdeu o <p> e se cola
+   ao de baixo), e um bloco dentro de um <p> (o browser fecha o <p> antes dele). → as descrições */
+const BLOCOS = new Set(['article', 'aside', 'blockquote', 'details', 'div', 'dl', 'figure', 'footer', 'form', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hr', 'nav', 'ol', 'p', 'pre', 'section', 'table', 'ul']);
+const COM_TEXTO = new Set([...BLOCOS, 'li', 'dd', 'dt', 'td', 'th', 'caption', 'figcaption', 'summary', 'legend', 'label', 'button']);
+const VAZIOS = new Set(['area', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+function paragrafosPartidos(html) {
+  const main = html.slice(html.indexOf('<main'), html.indexOf('</main>')).replace(/<!--[\s\S]*?-->|<(svg|script|style|template)\b[\s\S]*?<\/\1>/g, '');
+  const pilha = [];
+  const out = [];
+  for (const [, fecho, etiqueta, atributos, texto] of main.matchAll(/<(\/?)([a-zA-Z][\w-]*)([^>]*)>|([^<]+)/g)) {
+    if (texto !== undefined) {
+      if (!texto.trim()) continue;
+      for (let i = pilha.length - 1; i >= 0; i--) {
+        if (/^(a|button)$/.test(pilha[i].nome) && pilha[i].classe) break; // um botão ou uma ligação dos modelos
+        if (COM_TEXTO.has(pilha[i].nome)) {
+          if (/(^|\s)prosa(\s|$)/.test(pilha[i].classe)) out.push(`texto fora de um parágrafo: «${texto.trim().slice(0, 60)}»`);
+          break;
+        }
+      }
+      continue;
+    }
+    const nome = etiqueta.toLowerCase();
+    if (fecho) {
+      const i = pilha.map((x) => x.nome).lastIndexOf(nome);
+      if (i >= 0) pilha.length = i;
+      continue;
+    }
+    if (BLOCOS.has(nome) && pilha.some((x) => x.nome === 'p')) out.push(`<${nome}> dentro de um <p>`);
+    if (!VAZIOS.has(nome) && !atributos.endsWith('/')) pilha.push({ nome, classe: /\sclass="([^"]*)"/.exec(atributos)?.[1] || '' });
+  }
+  return out;
+}
+const paginasDeTexto = (pasta) => fs.readdirSync(path.join(pasta, 'content/paginas')).filter((f) => f.endsWith('.md')).map((f) => `${f.slice(0, -3)}/index.html`);
+
+await construcao(
+  'um parágrafo que é só um marcador fica num <p> (o pagamento, o prazo, os portes, a identificação…) e os de bloco não (os botões, o quadro, a lista, os parágrafos da privacidade, a figura)',
+  () => {
+    const pasta = copia('marcadores-sozinhos');
+    const pagina = path.join(pasta, 'content/paginas/ensaio-marcadores.md');
+    // os marcadores que existem, pelo próprio gerador (um marcador que não existe pára-o e diz quais há)
+    fs.writeFileSync(pagina, 'titulo: Ensaio dos marcadores\n---\n{{ensaio.inexistente}}\n');
+    const lista = construir(pasta);
+    const marcadores = /o marcador «\{\{ensaio\.inexistente\}\}» não existe \(existem: ([^)]+)\)/.exec(lista.saida)?.[1].split(', ') || [];
+    assert.ok(lista.codigo !== 0 && marcadores.includes('pagamento') && marcadores.includes('avisoGarantia'), `o gerador não disse os marcadores que existem:\n${lista.saida}`);
+    // uma página só dos testes (as de content/paginas são do Renato), com cada marcador sozinho num parágrafo
+    fs.writeFileSync(pagina, `titulo: Ensaio dos marcadores\n---\n${marcadores.map((m) => `## Ensaio ${m}\n\n{{${m}}}\n`).join('\n')}`);
+    // com os dados legais por dizer (os «[por confirmar: …]») e com eles ditos
+    for (const [quando, dados] of [['por dizer', dadosLegaisVazios], ['ditos', dadosLegaisDeEnsaio]]) {
+      json(pasta, 'content/site.json', dados);
+      const r = construir(pasta);
+      assert.equal(r.codigo, 0, `dados legais ${quando}: não construiu\n${r.saida}`);
+      const ensaio = lerSaida(pasta, 'ensaio-marcadores/index.html');
+      if (dados === dadosLegaisDeEnsaio) {
+        for (const t of [PAGAMENTO, PRAZO]) assert.ok(ensaio.includes(`<p>${esc(t)}</p>`), `«${t}» sozinho não ficou num <p>`);
+      } else {
+        assert.ok(ensaio.includes('<p><mark class="por-confirmar">[por confirmar: as formas de pagamento'), 'o pagamento por dizer, sozinho, não ficou num <p>');
+      }
+      for (const rel of paginasDeTexto(pasta)) assert.deepEqual(paragrafosPartidos(lerSaida(pasta, rel)), [], `dados legais ${quando}: ${rel}`);
+    }
+  },
+);
+
 // ---------------------------------------------------------------- a mensagem do WhatsApp
 console.log('\na mensagem do WhatsApp (o nucleo.js e o carrinho.js num vm, com a página e o catálogo construídos)');
 /* A ENCOMENDA, SEM BROWSER: o nucleo.js e o carrinho.js (os que o gerador junta no site-*.js) correm num
