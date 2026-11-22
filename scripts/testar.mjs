@@ -565,6 +565,21 @@ await construcao('a pré-visualização do conteúdo de agora (--base=/dreamart)
   const publicado = lerSaida(pasta, js);
   for (const f of SCRIPTS) assert.ok(publicado.includes(lerRaiz(`src/scripts/${f}`)), `o ${js} não leva o src/scripts/${f} tal e qual`);
 });
+/* (22 nov 2026, o Renato) A livre resolução diz o prazo e onde estão as condições, sem empurrar o cliente
+   para desistir: nada de «sem dar justificação», «sem indicar o motivo», «basta dizer-nos» nem «como
+   desistir»/«veja como». O «sem demora injustificada» (o dever de quem devolve) é legítimo. */
+await construcao('a desistência sem frases que empurram o cliente para desistir (desistir, termos e perguntas frequentes)', () => {
+  const { pasta } = construida('agora');
+  const main = (rel) => {
+    const html = lerSaida(pasta, `${rel}/index.html`);
+    return html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+  };
+  for (const rel of ['desistir', 'termos-e-condicoes', 'perguntas-frequentes']) {
+    assert.match(main(rel), /14 dias/, `${rel}: sem os 14 dias`);
+    assert.doesNotMatch(main(rel), /(?<!in)justifica|motivo|basta|como desistir|vê como|veja como/i, `${rel}: uma frase que empurra para desistir`);
+  }
+  assert.match(main('termos-e-condicoes'), /Para desistir, diga-nos pelo WhatsApp, por email/);
+});
 await construcao('na pré-visualização do conteúdo de agora, cada dado legal por dizer está «[por confirmar: …]» nos termos, e um dado já dito não', () => {
   const { pasta } = construida('agora');
   const s = JSON.parse(ler(pasta, 'content/site.json'));

@@ -37,4 +37,4 @@ Pode, mas tire antes o laço, as flores e a etiqueta: são decoração e ardem. 
 
 ## Posso devolver?
 
-As peças com nomes, uma data ou uma frase sua são feitas só para si: não se devolvem por desistência. As outras têm 14 dias ([como desistir](/desistir/)). Um defeito ou um erro nosso, resolvemos sempre.
+As peças com nomes, uma data ou uma frase sua são feitas só para si: não se devolvem por desistência. As outras têm 14 dias ([veja as condições](/desistir/)). Um defeito ou um erro nosso, resolvemos sempre.

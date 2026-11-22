@@ -1,6 +1,6 @@
 titulo: Termos e condições
 descricao: As condições das encomendas da Dream Art: quem vende, preços e portes, como se encomenda pelo WhatsApp, prazos, peças personalizadas, desistência e garantia.
-atualizado: 2026-11-11
+atualizado: 2026-11-22
 ---
 ## Quem vende
 
@@ -52,7 +52,7 @@ Escrevemos os nomes, a data e a frase exatamente como nos indicar, com os acento
 
 **As peças personalizadas não têm direito de livre resolução** desde a confirmação da encomenda, mesmo que ainda não as tenhamos começado: são as que levam um nome, uma data, uma frase ou outro pormenor que nos pediu (Decreto-Lei n.º 24/2014, artigo 17.º, n.º 1, alínea c)). Escolher apenas uma cor, de entre as que propomos, não torna uma peça personalizada.
 
-As peças **não personalizadas** podem ser devolvidas: tem 14 dias a contar do dia em que as recebe para desistir da compra, sem dar qualquer justificação. Basta dizer-nos que desiste: pelo WhatsApp, por email ou com o formulário da página [Desistir de uma compra](/desistir/).
+As peças **não personalizadas** podem ser devolvidas: tem 14 dias a contar do dia em que as recebe para desistir da compra. Para desistir, diga-nos pelo WhatsApp, por email ou com o formulário da página [Desistir de uma compra](/desistir/).
 
 Devolvemos tudo o que pagou por essas peças, incluindo os portes de envio (até ao valor do envio mais barato), em 14 dias a contar da sua comunicação e pelo mesmo meio de pagamento. Podemos esperar pelas peças, ou pela prova de que as enviou, antes de reembolsar. Tem 14 dias a contar da comunicação para as devolver, sem uso além do necessário para as ver. Os custos da devolução ficam a seu cargo.
 
