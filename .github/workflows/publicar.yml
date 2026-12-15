@@ -3,7 +3,8 @@
 # O site é o Worker «dreamart-site» (wrangler.jsonc): os ficheiros que o build escreve em _site/,
 # nos Custom Domains do domínio e do www (o www vai para o domínio sem www, e os vídeos respondem
 # por intervalos para o iPhone: worker/www.js). Os termos do GitHub Pages proíbem lá uma loja; por
-# isso a loja vive aqui, e o Pages só reencaminha para o domínio (reencaminhar-pre-visualizacao.yml).
+# isso a loja vive aqui. O endereço antigo (renatovalente5.github.io/dreamart/) reencaminha para o
+# domínio pelo 404.html de renatovalente5.github.io (desde 15 dez 2026).
 #
 # Publica a cada envio para a main e todas as noites, com --producao: aberto aos motores de busca, e
 # RECUSA publicar se faltar um dado que a lei pede (regras.mjs). Os Custom Domains (dreamart.pt e o
