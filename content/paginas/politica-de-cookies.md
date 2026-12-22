@@ -1,6 +1,6 @@
 titulo: Política de cookies
-descricao: Este site não usa cookies nem estatísticas. Só guarda no seu browser a encomenda que está a preparar e os favoritos, para não se perderem.
-atualizado: 2026-11-09
+descricao: Este site não usa cookies. Só guarda no seu browser a encomenda que está a preparar e os favoritos, para não se perderem.
+atualizado: 2026-12-22
 ---
 **Este site não usa cookies** — nem de publicidade, nem de estatística, nem de redes sociais. Por isso não lhe pedimos autorização.
 

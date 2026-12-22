@@ -3,6 +3,9 @@
    põe em window.DA: as contas do dinheiro, o armazenamento do browser (sempre dentro de try/catch:
    num separador privado ou com os dados do site bloqueados, o site continua a funcionar, só não se
    lembra), o catálogo publicado e o recado de «juntou-se à encomenda». */
+/* As visitas do site: a página e de onde se veio, sem cookies nem nada guardado no browser. Recarregar ou voltar atrás não é outra visita. */
+try { if (!navigator.webdriver) navigator.sendBeacon('/visita', JSON.stringify({ c: location.pathname, o: /^(reload|back_forward)$/.test((performance.getEntriesByType('navigation')[0] || {}).type) ? location.hostname : document.referrer ? new URL(document.referrer).hostname : '' })); } catch (e) { /* contar nunca estraga a página */ }
+
 (function () {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);

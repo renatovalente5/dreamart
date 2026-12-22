@@ -1,6 +1,6 @@
 titulo: Política de privacidade
 descricao: Que dados pessoais tratamos, para quê e por quanto tempo. As encomendas seguem pelo WhatsApp: este site não guarda nada do que escreve.
-atualizado: 2026-11-11
+atualizado: 2026-12-22
 ---
 ## Quem trata os seus dados
 
@@ -11,6 +11,8 @@ atualizado: 2026-11-11
 **Nada do que escreve na encomenda fica neste site.** O nome, a morada e as observações servem só para escrever a mensagem da encomenda, no seu aparelho. Ao carregar em «Encomendar pelo WhatsApp», a mensagem passa para o WhatsApp, e é você que a envia.
 
 A encomenda que está a preparar e os favoritos ficam guardados no seu browser, sem o nome, a morada nem as observações, e não saem do seu aparelho. Está tudo na [política de cookies](/politica-de-cookies/).
+
+Para saber quantas visitas o site tem, contamos as páginas vistas no próprio site, sem guardar nada no seu browser nem o endereço IP: só a página, de onde veio a visita (por exemplo, do Google) e o país (fundamento: interesse legítimo).
 
 ## O que tratamos quando nos contacta
 
