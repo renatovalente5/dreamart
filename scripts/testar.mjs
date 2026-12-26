@@ -33,6 +33,7 @@ import * as R from '../src/lib/regras.mjs';
 import { esc, euros, hojeEmLisboa, numeroWhatsApp } from '../src/templates/util.mjs';
 import { NOMES_ICONES } from '../src/templates/icones.mjs';
 import { monogramaDe } from '../src/templates/componentes.mjs';
+import { conferirAssinatura } from '../src/assinatura-r-digital.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NO_CI = process.env.GITHUB_ACTIONS === 'true';
@@ -568,6 +569,7 @@ await construcao('a pré-visualização do conteúdo de agora (--base=/dreamart)
   for (const f of ['index.html', 'loja/index.html', 'encomenda/index.html', 'contactos/index.html', '404.html']) assert.ok(paginas.some((x) => x.rel === f), `falta ${f}`);
   for (const { rel, html } of paginas) {
     assert.match(html, /<html lang="pt-PT">/, rel);
+    assert.deepEqual(conferirAssinatura(html), [], rel);
     assert.match(html, /<meta name="robots" content="noindex/, rel);
     const canonico = /<link rel="canonical" href="([^"]+)"/.exec(html)?.[1] || '';
     assert.ok(canonico.startsWith('https://renatovalente5.github.io/dreamart/'), `${rel}: canonical ${canonico}`);

@@ -626,7 +626,7 @@ html:not(.js) .artigo__fav, html:not(.js) .artigo__mais, html:not(.js) .juntar__
 /* mais pequeno (o Renato, 9 nov 2026): menos ar, o logótipo e as letras mais pequenos, e a página acaba logo
    por baixo das ligações legais («não quero que o rodapé baixe mais do que isto»). Até 1024 px, o botão do
    WhatsApp fica no canto livre ao lado do «©» (a última linha só tem coisas à esquerda) */
-.rodape { background: var(--verde-fundo); color: var(--creme); padding: 40px 0 calc(24px + env(safe-area-inset-bottom)); }
+.rodape { background: var(--verde-fundo); color: var(--creme); padding-top: 40px; }
 .rodape__grelha { display: grid; gap: 28px 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .rodape__marca {
   grid-column: 1 / -1;
@@ -666,6 +666,7 @@ html:not(.js) .artigo__fav, html:not(.js) .artigo__mais, html:not(.js) .juntar__
 .rodape__legal a:hover { color: var(--creme); text-decoration: underline; text-underline-offset: 3px; }
 .rodape__legal .lr-discreto { min-height: 44px; }
 .rodape__legal .lr-discreto svg { width: 17px; height: 17px; }
+.assinatura-rd { margin-top: 24px; color: var(--creme-no-verde); font-size: 12.5px; }
 @media (min-width: 640px) {
   .rodape__grelha { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr); }
   .rodape__marca { grid-template-columns: 106px minmax(0, 1fr) auto; column-gap: 22px; }
@@ -676,7 +677,7 @@ html:not(.js) .artigo__fav, html:not(.js) .artigo__mais, html:not(.js) .juntar__
   .rodape__contactos { grid-column: auto; }
 }
 @media (min-width: 1024px) {
-  .rodape { padding: 48px 0 24px; }
+  .rodape { padding-top: 48px; }
   /* sem folga em baixo, o botão do WhatsApp (62 px a 28 px da borda) fica ao lado da linha legal: as
      ligações param antes dele quando a margem da página não chega (102 px = 28 + 62 + 12 de ar) */
   .rodape__legal {
@@ -701,7 +702,7 @@ html:not(.js) .artigo__fav, html:not(.js) .artigo__mais, html:not(.js) .juntar__
 }
 
 /* sem o botão do WhatsApp por cima (a encomenda), o rodapé não precisa da folga em baixo */
-.pagina-encomenda .rodape { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+.pagina-encomenda .assinatura-rd { margin-top: 32px; }
 
 /* ---------- Botão flutuante do WhatsApp ---------- */
 .whats {
@@ -710,11 +711,13 @@ html:not(.js) .artigo__fav, html:not(.js) .artigo__mais, html:not(.js) .juntar__
   display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%;
   background: var(--verde); color: var(--creme);
   box-shadow: 0 0 0 2px var(--dourado), 0 10px 26px rgba(59, 45, 33, 0.32);
-  transition: transform 0.25s var(--ease), background-color 0.2s var(--ease);
+  transition: transform 0.25s var(--ease), translate 0.25s var(--ease), background-color 0.2s var(--ease);
 }
 .whats:hover { transform: translateY(-2px); background: var(--verde-escuro); }
 .whats .ico { width: 28px; height: 28px; }
 @media (min-width: 1024px) { .whats { right: 28px; bottom: 28px; width: 62px; height: 62px; } }
+/* no fim da página, sobe para cima da faixa da R-Digital */
+.assinatura-rd-vista .whats { translate: 0 -48px; }
 /* fora da frente dos campos da ficha (interface.js), no telemóvel e no tablet */
 .whats--fora { opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), visibility 0s linear 0.2s; }
 
@@ -1272,3 +1275,19 @@ html:not(.js) .artigo__fav, html:not(.js) .artigo__mais, html:not(.js) .juntar__
   .js .por-revelar { opacity: 1; transform: none; }
   .artigo:hover, .artigo:hover .artigo__foto img, .circulo__ligacao:hover .medalhao img { transform: none; }
 }
+
+/* ——— assinatura-r-digital 1.2.0: vem de ~/Websites/_ferramentas/assinatura-r-digital; atualiza-se com o instalar.mjs de lá ——— */
+/* A cor e o tamanho das letras são os do «©» de cada site: dão-se em .assinatura-rd, na folha dele. O fundo é um véu por cima da cor do rodapé. */
+.assinatura-rd { display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); text-transform: none; white-space: nowrap; background: rgb(0 0 0 / .05); background: color-mix(in srgb, currentColor 9%, transparent); }
+.assinatura-rd--escuro { background: rgb(0 0 0 / .22); }
+.assinatura-rd--preto { background: rgb(255 255 255 / .08); }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao { display: inline-flex; align-items: baseline; column-gap: .5em; min-height: 48px; margin: 0; padding: 0 16px; color: inherit; font: inherit; line-height: 1.4; letter-spacing: inherit; text-decoration: none; }
+.assinatura-rd.assinatura-rd .assinatura-rd__logotipo { flex: none; width: 76.4px; height: 16px; margin: 15px 0 0; overflow: visible; color: inherit; }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao:focus-visible { outline-offset: -6px; }
+/* só no iPhone, posta pelo assinatura.js: a cor da faixa segue por trás da barra do Safari */
+.assinatura-rd { isolation: isolate; }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao { position: relative; z-index: 1; } /* as letras ficam por cima da tira */
+.assinatura-rd__tira { position: fixed; right: 0; bottom: 0; left: 0; height: 8px; visibility: hidden; pointer-events: none; }
+@media print { .assinatura-rd__tira { display: none; } }
+@media (hover: hover) { .assinatura-rd .assinatura-rd__ligacao:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; } }
+/* ——— fim da assinatura-r-digital ——— */

@@ -5,6 +5,7 @@
 import { esc, numeroWhatsApp } from './util.mjs';
 import { sprite, ico, arco } from './icones.mjs';
 import { pecaDoLogo, livroBotao, miniatura, separadoresComArtigos, nomeDoSeparador } from './componentes.mjs';
+import { assinatura } from '../assinatura-r-digital.mjs';
 
 const wa = (ctx) => (ctx.site.contactos.whatsapp ? `https://wa.me/${numeroWhatsApp(ctx.site.contactos.whatsapp)}` : '');
 
@@ -161,6 +162,7 @@ function rodape(ctx) {
       <p>© ${ctx.hoje.slice(0, 4)} ${esc(ctx.site.marca)}</p>
     </div>
   </div>
+  ${assinatura({ tom: 'escuro' })}
 </footer>`;
 }
 
