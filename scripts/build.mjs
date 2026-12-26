@@ -419,6 +419,16 @@ function resolverMarcadores(fonte, onde) {
   return { texto, tokens };
 }
 
+/* AS LIGAÇÕES DAS PÁGINAS DE TEXTO. Um artigo pode sair do site e um separador ficar sem artigos (é a Dream Art quem o
+   decide, no painel): a ligação que ia para lá deixa só as palavras, em vez de parar a publicação. Nas páginas do
+   Renato, um endereço que nunca existiu continua a parar; a «Sobre nós» é dela, e o painel já não o deixa gravar. */
+const DELA = 'sobre-nos.md';
+const doConteudo = new Set([...categorias.map((c) => `/loja/${c.slug}/`), ...Object.keys(neutro.artigos).map((slug) => `/produtos/${slug}/`)]);
+const existeNaPagina = (ficheiro) => (u) => ctx.existe(u) || (ficheiro !== DELA && !doConteudo.has(u.split(/[?#]/)[0]));
+// os ids que a moldura já usa: um título («## Procura») nunca repete um deles
+let idsDaMoldura = null;
+const osDaMoldura = () => (idsDaMoldura ??= [...pagina(ctx, { caminho: '/', titulo: '', descricao: '', conteudo: '' }).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+
 function paginaMarkdown(ficheiro) {
   const fonte = fs.readFileSync(path.join(CONTEUDO, 'paginas', ficheiro), 'utf8');
   const [cabeca, ...corpo] = fonte.split(/\n---\n/);
@@ -426,7 +436,7 @@ function paginaMarkdown(ficheiro) {
   const { texto, tokens } = resolverMarcadores(corpo.join('\n---\n'), `Páginas › ${ficheiro}`);
   // um marcador de bloco sozinho num parágrafo (botões, quadro, lista, figura) sai do <p> que o Markdown lhe
   // põe; um de texto («{{pagamento}}») fica no <p>, a não ser que venha vazio (não deixa um <p> vazio)
-  let html = markdown(texto, ctx.url).replace(/<p>\u0000(\d+)\u0000<\/p>/g, (todo, i) => {
+  let html = markdown(texto, ctx.url, { existe: existeNaPagina(ficheiro), ids: osDaMoldura() }).replace(/<p>\u0000(\d+)\u0000<\/p>/g, (todo, i) => {
     const t = tokens[Number(i)];
     return t.bloco || !t.html.trim() ? t.html : todo;
   });
@@ -513,10 +523,18 @@ const problemas = [];
 const todosHtml = [];
 (function andar(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) andar(p); else if (f.endsWith('.html')) todosHtml.push(p); } })(SAIDA);
 /* Nada da Mimices (o site da Dream Art nasceu sobre o código dela e o Renato rejeitou a mistura, 8 nov
-   2026): nem o nome, nem a dona, nem a terra, nem os tons de linho. Nas páginas, que levam o texto que a
-   Dream Art escreve no painel, só o que nunca seria dela (uma cliente pode chamar-se Susana). */
+   2026): nem o nome, nem a dona, nem a terra, nem os tons de linho. */
 const RESTOS = /mimices|susana|azeit[ãa]o|tons? de linho|localhost:4830/i;
-const RESTOS_NAS_PAGINAS = /mimices|tons? de linho|localhost:4830/i;
+/* O QUE A DREAM ART ESCREVE NO PAINEL não pára a publicação por uma regra dos nossos textos (um resto de outro site, um
+   marcador por resolver, uma fórmula que o Renato não quer): numa página, essas só contam no que não vem de lá («um laço
+   em tons de linho» pode ser dela). */
+const textosDe = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(textosDe) : []);
+const umaLinha = (t) => t.replace(/\s+/g, ' ');
+const escrito = umaLinha([...textosDe([site, inicio, categorias, fotos, Object.values(neutro.artigos)]), lerTexto(`content/paginas/${DELA}`).replace(/\{\{[\w.]+\}\}/g, '')].join('\n'));
+const nossos = (html, re, semCaixa = false) => {
+  const c = semCaixa ? escrito.toLowerCase() : escrito;
+  return [...html.matchAll(re)].map((m) => umaLinha(m[0])).filter((t) => !c.includes(semCaixa ? t.toLowerCase() : t));
+};
 for (const [nome, buf] of [[ficheiros.css, css], [ficheiros.js, js]]) {
   const m = buf.toString('utf8').match(RESTOS);
   if (m) problemas.push(`assets/${nome}: tem «${m[0]}» (resto de outro site)`);
@@ -525,11 +543,10 @@ for (const f of todosHtml) {
   const html = fs.readFileSync(f, 'utf8');
   const onde = path.relative(SAIDA, f);
   const reencaminha = html.includes('http-equiv="refresh"');
-  for (const lixo of ['{{', 'undefined', 'NaN', '[object Object]']) if (html.includes(lixo)) problemas.push(`${onde}: contém «${lixo}»`);
-  const resto = html.match(RESTOS_NAS_PAGINAS);
-  if (resto) problemas.push(`${onde}: tem «${resto[0]}» (resto de outro site)`);
-  if (/obriga[çc][ãa]o de pagar/i.test(html)) problemas.push(`${onde}: tem a fórmula «obrigação de pagar», que o Renato não quer em nenhum site`);
-  if (producao && html.includes('por-confirmar')) problemas.push(`${onde}: ainda tem texto por confirmar`);
+  for (const lixo of nossos(html, /\{\{\s*[\w.]+\s*\}\}|undefined|NaN|\[object Object\]/g)) problemas.push(`${onde}: contém «${lixo}»`);
+  for (const resto of nossos(html, /mimices|susana|azeit[ãa]o|tons? de linho|localhost:4830/gi, true)) problemas.push(`${onde}: tem «${resto}» (resto de outro site)`);
+  if (nossos(html, /obriga[çc][ãa]o de pagar/gi, true).length) problemas.push(`${onde}: tem a fórmula «obrigação de pagar», que o Renato não quer em nenhum site`);
+  if (producao && html.includes('<mark class="por-confirmar">')) problemas.push(`${onde}: ainda tem texto por confirmar`);
   if (!reencaminha && !html.includes('<!-- legal-comum:livro ')) problemas.push(`${onde}: falta a ligação ao Livro de Reclamações`);
   if (!reencaminha && (html.match(/<h1[\s>]/g) || []).length !== 1) problemas.push(`${onde}: tem ${(html.match(/<h1[\s>]/g) || []).length} títulos h1 (tem de ter um)`);
   if (!producao && !html.includes('name="robots" content="noindex')) problemas.push(`${onde}: a pré-visualização tem de ser noindex`);

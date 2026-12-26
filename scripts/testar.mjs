@@ -444,6 +444,22 @@ function enderecos(html) {
   return out;
 }
 const interno = (u) => !/^(https?:|mailto:|tel:|#|data:)/.test(u);
+/* O QUE A DREAM ART ESCREVE NO PAINEL não pára a publicação por uma regra dos nossos textos: «por confirmar» num artigo
+   dela não é a marca do que falta dizer, e «basta enviar o comprovativo» no pagamento não empurra ninguém para desistir. */
+const POR_CONFIRMAR = /<mark class="por-confirmar">|\[por confirmar: |Preço por confirmar/;
+const textosDe = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(textosDe) : []);
+const semOQueElaEscreve = (pasta, html) => textosDe(JSON.parse(ler(pasta, 'content/site.json'))).filter((t) => t.trim().length > 3)
+  .flatMap((t) => [t, t.charAt(0).toLowerCase() + t.slice(1)]) // o tipo da empresa vai a meio de uma frase, com minúscula
+  .sort((a, b) => b.length - a.length).reduce((h, t) => h.split(esc(t)).join(''), html);
+/* Também pode escrever uma das frases com que se provam as guardas, e aí ela não conta (scripts/build.mjs, nossos): na
+   cópia que a prova, essas frases saem dos textos dela. */
+function semAsFrasesDaProva(pasta) {
+  const dela = ['site.json', 'inicio.json', 'categorias.json', 'fotos.json', 'paginas/sobre-nos.md', ...fs.readdirSync(path.join(pasta, 'content/produtos')).map((f) => `produtos/${f}`)];
+  for (const rel of dela) {
+    const f = path.join(pasta, 'content', rel);
+    fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/mimices|tons? de linho|obriga[çc][ãa]o de pagar/gi, 'ensaio'));
+  }
+}
 function catalogoDe(pasta) {
   const html = lerSaida(pasta, 'index.html');
   const url = /data-catalogo="([^"]+)"/.exec(html)[1];
@@ -556,7 +572,6 @@ await construcao('a pré-visualização do conteúdo de agora (--base=/dreamart)
     const canonico = /<link rel="canonical" href="([^"]+)"/.exec(html)?.[1] || '';
     assert.ok(canonico.startsWith('https://renatovalente5.github.io/dreamart/'), `${rel}: canonical ${canonico}`);
     for (const u of enderecos(html).filter(interno)) assert.ok(u.startsWith('/dreamart/'), `${rel}: ligação sem /dreamart/: ${u}`);
-    assert.doesNotMatch(html, /obriga[çc][ãa]o de pagar/i, rel);
   }
   assert.match(lerSaida(pasta, 'robots.txt'), /User-agent: \*\nDisallow: \/\n/);
   for (const f of ['sitemap.xml', '_headers']) assert.ok(!existeSaida(pasta, f), `${f} não é da pré-visualização`);
@@ -571,7 +586,7 @@ await construcao('a pré-visualização do conteúdo de agora (--base=/dreamart)
 await construcao('a desistência sem frases que empurram o cliente para desistir (desistir, termos e perguntas frequentes)', () => {
   const { pasta } = construida('agora');
   const main = (rel) => {
-    const html = lerSaida(pasta, `${rel}/index.html`);
+    const html = semOQueElaEscreve(pasta, lerSaida(pasta, `${rel}/index.html`));
     return html.slice(html.indexOf('<main'), html.indexOf('</main>'));
   };
   for (const rel of ['desistir', 'termos-e-condicoes', 'perguntas-frequentes']) {
@@ -790,7 +805,7 @@ await construcao('com os dados legais preenchidos (de faz-de-conta), a produçã
   const chave = fs.readdirSync(path.join(pasta, '_site')).find((f) => /^[0-9a-f]{32}\.txt$/.test(f));
   assert.ok(chave && lerSaida(pasta, chave) === chave.slice(0, -4), 'falta a chave do IndexNow');
   for (const { rel, html } of paginasHtml(pasta)) {
-    assert.doesNotMatch(html, /por confirmar|por-confirmar/, rel);
+    assert.doesNotMatch(html, POR_CONFIRMAR, rel);
     const canonico = /<link rel="canonical" href="([^"]+)"/.exec(html)?.[1] || '';
     assert.ok(canonico.startsWith('https://dreamart.pt/'), `${rel}: canonical ${canonico}`);
     for (const u of enderecos(html).filter(interno)) assert.ok(u.startsWith('/') && !u.startsWith('/dreamart/'), `${rel}: ${u}`);
@@ -817,7 +832,7 @@ await construcao('em produção, o que ainda pode faltar (os portes, o IVA, o le
   });
   const r = construir(pasta, ['--producao']);
   assert.equal(r.codigo, 0, r.saida);
-  for (const { rel, html } of paginasHtml(pasta)) assert.doesNotMatch(html, /por confirmar|por-confirmar/, rel);
+  for (const { rel, html } of paginasHtml(pasta)) assert.doesNotMatch(html, POR_CONFIRMAR, rel);
   const termos = lerSaida(pasta, 'termos-e-condicoes/index.html');
   const envio = site.entrega.zonas.filter((z) => z.morada);
   for (const z of envio) assert.ok(termos.includes(`${esc(z.curto)}: a confirmar`), `os termos não dizem «${z.curto}: a confirmar»`);
@@ -828,7 +843,8 @@ await construcao('em produção, o que ainda pode faltar (os portes, o IVA, o le
   assert.ok(!catalogoDe(pasta).zonas.some((z) => z.id === 'levantamento'), 'o catálogo tem o levantamento');
   const nome = site.entrega.zonas.find((z) => z.id === 'levantamento').curto;
   assert.ok(!termos.includes(esc(nome)), `os termos falam de «${nome}»`);
-  assert.ok(!lerSaida(pasta, 'produtos/vela-tulipa/index.html').includes(esc(nome)), `a ficha fala de «${nome}»`);
+  // (o nome da zona, na linha da entrega de uma ficha: o resto da página é o que a Dream Art lá escreve)
+  for (const p of publicados(pasta, true).slice(0, 1)) assert.ok(!lerSaida(pasta, `produtos/${p.slug}/index.html`).includes(esc(nome)), `a ficha fala de «${nome}»`);
 });
 await construcao('em produção, um artigo com toalha sem a composição sai do site (a lei pede-a antes da compra), e o resto publica-se', () => {
   let toalhas = [];
@@ -857,7 +873,7 @@ await construcao('uma fotografia que não existe (na capa ou num separador) pár
 await construcao(
   'a frase «obrigação de pagar» numa página de texto pára a construção',
   () => {
-    const pasta = copia('frase', (p) => acrescentar(p, 'content/paginas/perguntas-frequentes.md', '\n\n## Teste\n\nEncomenda com obrigação de pagar.\n'));
+    const pasta = copia('frase', (p) => { semAsFrasesDaProva(p); acrescentar(p, 'content/paginas/perguntas-frequentes.md', '\n\n## Teste\n\nEncomenda com obrigação de pagar.\n'); });
     const r = construir(pasta);
     assert.notEqual(r.codigo, 0, 'construiu, e a página publicava «obrigação de pagar»');
     assert.match(r.saida, /obriga[çc][ãa]o de pagar/i);
@@ -884,7 +900,7 @@ await construcao('uma alegação que a lei só deixa fazer com prova («sustent�
 });
 await construcao('os restos da Mimices (o nome, os tons de linho, o endereço local dela) param a construção, numa página, no JavaScript ou no CSS', () => {
   const casos = [
-    ['restos-pagina', (p) => acrescentar(p, 'content/paginas/perguntas-frequentes.md', '\n\n## Teste\n\nComo na Mimices.\n'), /perguntas-frequentes\/index\.html: tem «Mimices» \(resto de outro site\)/],
+    ['restos-pagina', (p) => { semAsFrasesDaProva(p); acrescentar(p, 'content/paginas/perguntas-frequentes.md', '\n\n## Teste\n\nComo na Mimices.\n'); }, /perguntas-frequentes\/index\.html: tem «Mimices» \(resto de outro site\)/],
     ['restos-js', (p) => acrescentar(p, 'src/scripts/procura.js', '\n// http://localhost:4830/\n'), /assets\/site-[0-9a-f]+\.js: tem «localhost:4830» \(resto de outro site\)/],
     ['restos-css', (p) => acrescentar(p, 'src/estilos/site.css', '\n/* os tons de linho */\n'), /assets\/site-[0-9a-f]+\.css: tem «tons de linho» \(resto de outro site\)/],
   ];
@@ -893,6 +909,29 @@ await construcao('os restos da Mimices (o nome, os tons de linho, o endereço lo
     assert.notEqual(r.codigo, 0, `${nome}: construiu`);
     assert.match(r.saida, mensagem, nome);
   }
+});
+await construcao('o que a Dream Art escreve no painel não pára a publicação: nem as frases que só são um resto nas nossas páginas, nem uma ligação para o que saiu do site; e um título dela não repete um id', () => {
+  const texto = 'Veja [o que saiu](/produtos/ensaio-escondido/), [o que nunca houve](/nada/) e [a loja](/loja/). Um laço em tons de linho, como na Mimices, o tamanho por confirmar, e encomenda com obrigação de pagar.';
+  let separador = '';
+  const pasta = copia('escrito-por-ela', (p) => {
+    json(p, 'content/site.json', dadosLegaisDeEnsaio);
+    artigosDeEnsaio(p);
+    composicaoDasToalhas(p, COMPOSICAO);
+    json(p, 'content/produtos/ensaio-vela.json', (a) => { a.resumo = 'Em tons de linho, por confirmar.'; a.descricao = `${texto}\n\n## Procura\n\nO {{preco}} e uma chaveta {{ sozinha.`; });
+    json(p, 'content/categorias.json', (c) => { separador = c[0].slug; c[0].resumo = texto; });
+    acrescentar(p, 'content/paginas/sobre-nos.md', `\n\n## Procura\n\n${texto}\n`);
+    // nas páginas do Renato, um artigo que saiu também deixa só as palavras (um endereço que nunca houve pára: o teste está acima)
+    acrescentar(p, 'content/paginas/garantia.md', '\n\nVeja [esta peça](/produtos/ensaio-escondido/).\n');
+  });
+  const r = construir(pasta, ['--producao']);
+  assert.equal(r.codigo, 0, r.saida);
+  for (const rel of ['produtos/ensaio-vela', `loja/${separador}`, 'sobre-nos']) {
+    const html = lerSaida(pasta, `${rel}/index.html`);
+    assert.ok(html.includes('Veja o que saiu, o que nunca houve e <a href="/loja/">a loja</a>.'), `${rel}: as ligações`);
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), [], `${rel}: ids repetidos`);
+  }
+  assert.ok(lerSaida(pasta, 'garantia/index.html').includes('Veja esta peça.'), 'garantia: a ligação para um artigo que saiu');
 });
 await construcao('a capa com um só diapositivo não tem abas; com cinco mostra quatro e avisa; sem nenhum, pára', () => {
   const um = construir(copia('capa-um', (p) => json(p, 'content/inicio.json', (h) => { h.capa = h.capa.slice(0, 1); })));

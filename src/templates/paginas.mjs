@@ -16,6 +16,10 @@ const paragrafos = (t) => String(t || '').split(/\n{2,}/).map((p) => p.trim()).f
    artigos não tem página, e a ligação ia dar à página que não existe. */
 const ligacaoQueExiste = (ctx, c, alternativa = '/loja/') => (c && ctx.existe(c) ? c : alternativa);
 
+/* O Markdown que vem do painel (a descrição de um artigo, o texto de um separador): uma ligação para um artigo que
+   saiu do site deixa só as palavras, e os títulos não levam id (um «## Procura» repetia o da moldura). */
+const DO_PAINEL = (ctx) => ({ existe: ctx.existe, ids: false });
+
 // ---------------------------------------------------------------- a loja (JSON-LD)
 export function organizacao(ctx) {
   const c = ctx.site.contactos;
@@ -177,7 +181,7 @@ export function loja(ctx, slug = null) {
     <div class="vitrine__painel" data-loja-painel>
       <div class="vitrine__cabeca">
         <h1 class="vitrine__titulo">${esc(c ? c.titulo : 'Loja')}</h1>
-        <div class="vitrine__sub">${c ? markdown(c.resumo, ctx.url) : `<p>${esc(ctx.site.descricao)}</p>`}</div>
+        <div class="vitrine__sub">${c ? markdown(c.resumo, ctx.url, DO_PAINEL(ctx)) : `<p>${esc(ctx.site.descricao)}</p>`}</div>
       </div>
       ${grelha(ctx, lista, { titulo: 'h2', cedo: 4 })}
     </div>
@@ -347,7 +351,7 @@ export function produto(ctx, p) {
       ${formulario(ctx, p)}
       <noscript><p class="ficha__nota">A encomenda precisa de JavaScript. Pode sempre encomendar pelo <a href="${ctx.whatsapp(`Olá! Gostava de encomendar: ${p.nome}.`)}">WhatsApp</a>.</p></noscript>
       <div class="ficha__mais">
-        <div class="ficha__descricao prosa">${markdown(p.descricao, ctx.url)}</div>
+        <div class="ficha__descricao prosa">${markdown(p.descricao, ctx.url, DO_PAINEL(ctx))}</div>
         ${inclui}
         ${composicao}
         ${medidas}
