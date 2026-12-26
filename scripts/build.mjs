@@ -404,7 +404,7 @@ function resolverMarcadores(fonte, onde) {
        os prazos, e as frases da Meta e do repositório público. */
     'privacidade.destinatarios': () => guardar(pecaLegal('privacidade-destinatarios', `<div class="quadro" tabindex="0" role="region" aria-label="Quem recebe os dados">${destinatariosComExtras()}</div>`), true),
     'privacidade.prazos': () => guardar(pecaLegal('privacidade-prazos', `<ul>${[
-      'Pedidos de informação que não chegam a encomenda: 12 meses depois da última mensagem.',
+      'Pedidos de informação que não chegam a encomenda: enquanto fizerem falta para responder.',
       'Conversas e dados de uma encomenda: enquanto forem precisos para ela e para a garantia, até 3 anos depois da entrega.',
       'Faturas e dados de faturação: 10 anos, por obrigação fiscal (artigo 52.º do Código do IVA).',
       PRAZOS_LEGAIS.registosTecnicos.texto,
