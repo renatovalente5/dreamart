@@ -106,6 +106,16 @@ export function pecaDoLogo(ctx, nome, { alto, classe = '', alt = '', prioridade 
 const POR_UNIDADE = new Set(['lembrancas', 'convites', 'menus-e-mesas']);
 export const porUnidade = (p) => POR_UNIDADE.has(p.categoria) || quantidadeMinimaDe(p) > 1;
 
+/* Nos alimentos com mais de 50 g ou 50 ml, o preço por quilo ou por litro ao lado do preço (DL 138/90, arts. 1.º, 4.º e
+   6.º). A quantidade é a da descrição, que é onde estão os ingredientes. */
+export function porMedida(p, valor) {
+  const m = /ingredientes:/i.test(p.descricao || '') && valor !== null && !temSuplementos(p) ? /(\d+(?:,\d+)?)\s*(kg|cl|ml|g|l)(?![a-zà-ú])/i.exec(p.descricao) : null;
+  if (!m) return '';
+  const [fator, unidade] = { kg: [1, 'kg'], g: [1000, 'kg'], l: [1, 'l'], cl: [100, 'l'], ml: [1000, 'l'] }[m[2].toLowerCase()];
+  const quantidade = Number(m[1].replace(',', '.')) / fator;
+  return quantidade > 0.05 ? `${euros(Math.round((valor / quantidade) * 100) / 100)}/${unidade}` : '';
+}
+
 /* O preço como se mostra: o de hoje, e o anterior riscado quando há promoção. «Desde» quando uma
    escolha pode fazer o preço subir. Sem preço (ainda não dito): «Preço por confirmar» (no domínio
    aberto o artigo nem chega aqui: as regras escondem-no). */
@@ -114,7 +124,8 @@ export function preco(ctx, p, { classe = 'preco', unidade = false } = {}) {
   if (v.atual === null) return `<p class="${classe} ${classe}--confirmar">Preço por confirmar</p>`;
   const desde = temSuplementos(p) ? '<span class="preco__desde">Desde </span>' : '';
   const un = unidade && porUnidade(p) ? '<span class="preco__un"> / unidade</span>' : '';
-  const atual = `${desde}<span class="preco__valor">${euros(v.atual)}</span>${un}`;
+  const medida = unidade ? porMedida(p, v.atual) : '';
+  const atual = `${desde}<span class="preco__valor">${euros(v.atual)}</span>${un}${medida ? ` <small class="preco__un">${medida}</small>` : ''}`;
   if (!v.anterior) return `<p class="${classe}">${atual}</p>`;
   return `<p class="${classe} ${classe}--promocao">${atual} <s class="preco__antes"><span class="so-leitor">em vez de </span>${euros(v.anterior)}</s></p>`;
 }

@@ -30,9 +30,9 @@ import vm from 'node:vm';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as R from '../src/lib/regras.mjs';
-import { esc, euros, hojeEmLisboa, numeroWhatsApp } from '../src/templates/util.mjs';
+import { esc, euros, hojeEmLisboa, numeroWhatsApp, precoDe } from '../src/templates/util.mjs';
 import { NOMES_ICONES } from '../src/templates/icones.mjs';
-import { monogramaDe } from '../src/templates/componentes.mjs';
+import { monogramaDe, porMedida } from '../src/templates/componentes.mjs';
 import { conferirAssinatura } from '../src/assinatura-r-digital.mjs';
 import { cuidadosDoArtigo, COMPRADAS_FEITAS } from '../src/templates/paginas.mjs';
 import { AVISOS } from '../legal-comum/index.mjs';
@@ -637,6 +637,8 @@ await construcao('uma ficha por artigo publicado (com o nome no título), e nenh
     const html = lerSaida(pasta, `produtos/${p.slug}/index.html`);
     if (COMPRADAS_FEITAS.has(p.slug)) assert.doesNotMatch(html, /Feito à mão por/, `${p.slug}: foi comprado feito`);
     assert.match(html, /não tem direito de livre resolução|O prazo para desistir da compra é de 14 dias/, `${p.slug}: falta dizer o que acontece se desistir`);
+    // um alimento com mais de 50 g ou 50 ml diz o preço por quilo ou por litro (DL 138/90); até aí, a lei dispensa-o
+    assert.equal(/<small class="preco__un">\d+,\d\d\s€\/(kg|l)<\/small>/.test(html), Boolean(porMedida(p, precoDe(p, hojeEmLisboa()).atual)), `${p.slug}: o preço por quilo ou por litro`);
   }
   const todas = paginasHtml(pasta).map((x) => x.html).join('\n');
   for (const c of JSON.parse(ler(pasta, 'content/categorias.json'))) {

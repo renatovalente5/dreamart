@@ -1,6 +1,6 @@
 titulo: Política de cookies
 descricao: Este site não usa cookies. Só guarda no seu browser a encomenda que está a preparar e os favoritos, para não se perderem.
-atualizado: 2026-12-22
+atualizado: 2026-12-27
 ---
 **Este site não usa cookies** — nem de publicidade, nem de estatística, nem de redes sociais. Por isso não lhe pedimos autorização.
 
@@ -15,4 +15,4 @@ O nome, a morada e as observações não ficam guardados. Nada disto sai do seu 
 
 ## Conteúdo de outros sites
 
-O site não carrega nada de terceiros: as letras e as imagens vêm do próprio site, e as ligações para o Instagram, o Facebook e o WhatsApp só abrem esses sites quando carrega nelas.
+O site não carrega nada de terceiros: as letras e as imagens vêm do próprio site, e as ligações para o Instagram, o Facebook, o Pinterest e o WhatsApp só abrem esses sites quando carrega nelas.

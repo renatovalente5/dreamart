@@ -34,7 +34,7 @@ Não usamos os seus dados para publicidade nem os vendemos a ninguém.
 
 {{privacidade.destinatarios}}
 
-O WhatsApp, o Instagram, o Facebook e o Gmail têm as suas próprias políticas de privacidade.
+O WhatsApp, o Instagram, o Facebook, o Pinterest e o Gmail têm as suas próprias políticas de privacidade.
 
 ## Redes sociais e ficheiros do site
 
@@ -42,7 +42,7 @@ O WhatsApp, o Instagram, o Facebook e o Gmail têm as suas próprias políticas 
 
 ## Ligações para outros sites
 
-As ligações para o Instagram, o Facebook e o WhatsApp levam a sites que não são nossos. Este site não carrega nada deles enquanto não carregar numa ligação.
+As ligações para o Instagram, o Facebook, o Pinterest e o WhatsApp levam a sites que não são nossos. Este site não carrega nada deles enquanto não carregar numa ligação.
 
 ## Os seus direitos
 
