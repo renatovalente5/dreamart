@@ -635,10 +635,10 @@ await construcao('uma ficha por artigo publicado (com o nome no título), e nenh
   // o que a Dream Art compra feito não pode dizer «Feito à mão por»; e a ficha diz sempre se há, ou não, os 14 dias
   for (const p of pub) {
     const html = lerSaida(pasta, `produtos/${p.slug}/index.html`);
-    if (COMPRADAS_FEITAS.has(p.slug)) assert.doesNotMatch(html, /Feito à mão por/, `${p.slug}: foi comprado feito`);
+    if (COMPRADAS_FEITAS.has(p.slug)) assert.notEqual(html.match(/<p class="ficha__feito">[\s\S]*?<strong>([^<]*)<\/strong>/)?.[1], 'Feito à mão por', `${p.slug}: foi comprado feito`); // só o rótulo: o texto dela é dela
     assert.match(html, /não tem direito de livre resolução|O prazo para desistir da compra é de 14 dias/, `${p.slug}: falta dizer o que acontece se desistir`);
     // um alimento com mais de 50 g ou 50 ml diz o preço por quilo ou por litro (DL 138/90); até aí, a lei dispensa-o
-    assert.equal(/<small class="preco__un">\d+,\d\d\s€\/(kg|l)<\/small>/.test(html), Boolean(porMedida(p, precoDe(p, hojeEmLisboa()).atual)), `${p.slug}: o preço por quilo ou por litro`);
+    assert.equal(/<small class="preco__un">[\d\s.]+,\d\d\s€\/(kg|l)<\/small>/.test(html), Boolean(porMedida(p, precoDe(p, hojeEmLisboa()).atual)), `${p.slug}: o preço por quilo ou por litro`);
   }
   const todas = paginasHtml(pasta).map((x) => x.html).join('\n');
   for (const c of JSON.parse(ler(pasta, 'content/categorias.json'))) {
