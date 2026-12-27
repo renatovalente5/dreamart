@@ -1,6 +1,6 @@
 titulo: Termos e condições
 descricao: As condições das encomendas da Dream Art: quem vende, preços e portes, como se encomenda pelo WhatsApp, prazos, peças personalizadas, desistência e garantia.
-atualizado: 2026-11-22
+atualizado: 2026-12-27
 ---
 ## Quem vende
 
@@ -12,7 +12,7 @@ Estas condições valem para as encomendas feitas a partir deste site. Nada nela
 
 ## As peças
 
-Fazemos as peças à mão, uma a uma. Por isso, cada peça pode ter pequenas diferenças de cor, de forma e de medida em relação a outra e à fotografia, e as cores no ecrã podem não ser exatamente as reais. Isto não afeta a garantia legal.
+Fazemos ou personalizamos as peças à mão, uma a uma. Por isso, cada peça pode ter pequenas diferenças de cor, de forma e de medida em relação a outra e à fotografia, e as cores no ecrã podem não ser exatamente as reais. Isto não afeta a garantia legal.
 
 ## Preços e portes
 

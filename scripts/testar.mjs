@@ -34,6 +34,8 @@ import { esc, euros, hojeEmLisboa, numeroWhatsApp } from '../src/templates/util.
 import { NOMES_ICONES } from '../src/templates/icones.mjs';
 import { monogramaDe } from '../src/templates/componentes.mjs';
 import { conferirAssinatura } from '../src/assinatura-r-digital.mjs';
+import { cuidadosDoArtigo, COMPRADAS_FEITAS } from '../src/templates/paginas.mjs';
+import { AVISOS } from '../legal-comum/index.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NO_CI = process.env.GITHUB_ACTIONS === 'true';
@@ -178,6 +180,15 @@ await teste('personalizacaoDe: os campos ligados, pela ordem nome, data, frase; 
   assert.deepEqual(R.personalizacaoDe({ personalizacao: { nome: 'sim', data: false } }), []);
   assert.deepEqual(R.personalizacaoDe({}), []);
 });
+await teste('cuidadosDoArtigo: a vela, o que não se come, o ambientador e o íman levam o aviso deles; o resto, nenhum', () => {
+  assert.deepEqual(cuidadosDoArtigo({ nome: 'Vela coração', resumo: 'Com laço.' }), [AVISOS['vela-enfeitada']]);
+  assert.deepEqual(cuidadosDoArtigo({ nome: 'Conjunto', inclui: ['Toalha', 'Vela decorada'] }), [AVISOS['vela-enfeitada']]);
+  assert.deepEqual(cuidadosDoArtigo({ nome: 'Nome em sabonete' }), [AVISOS['nao-se-come']]);
+  assert.deepEqual(cuidadosDoArtigo({ nome: 'Vela floco de neve e íman' }), [AVISOS['vela-enfeitada'], AVISOS.iman]);
+  assert.deepEqual(cuidadosDoArtigo({ nome: 'Ambientador mikado' }), [AVISOS.ambientador]);
+  assert.deepEqual(cuidadosDoArtigo({ nome: 'Convite', resumo: 'Desvelado, em papel.' }), []);
+});
+
 await teste('quantidadeMinimaDe: um inteiro de 1 a 1000; o resto é 1 (sem mínimo)', () => {
   for (const [q, esperado] of [[10, 10], [1000, 1000], [undefined, 1], [0, 1], [2.5, 1], ['10', 1], [1001, 1], [-3, 1]]) assert.equal(R.quantidadeMinimaDe({ quantidadeMinima: q }), esperado, String(q));
 });
@@ -621,6 +632,12 @@ await construcao('uma ficha por artigo publicado (com o nome no título), e nenh
   const pub = publicados(pasta);
   assert.deepEqual(existeSaida(pasta, 'produtos') ? fs.readdirSync(path.join(pasta, '_site/produtos')).sort() : [], pub.map((p) => p.slug).sort());
   for (const p of pub) assert.ok(lerSaida(pasta, `produtos/${p.slug}/index.html`).includes(`<h1 class="ficha__nome">${esc(p.nome)}</h1>`), `${p.slug}: o título não é o nome`);
+  // o que a Dream Art compra feito não pode dizer «Feito à mão por»; e a ficha diz sempre se há, ou não, os 14 dias
+  for (const p of pub) {
+    const html = lerSaida(pasta, `produtos/${p.slug}/index.html`);
+    if (COMPRADAS_FEITAS.has(p.slug)) assert.doesNotMatch(html, /Feito à mão por/, `${p.slug}: foi comprado feito`);
+    assert.match(html, /não tem direito de livre resolução|O prazo para desistir da compra é de 14 dias/, `${p.slug}: falta dizer o que acontece se desistir`);
+  }
   const todas = paginasHtml(pasta).map((x) => x.html).join('\n');
   for (const c of JSON.parse(ler(pasta, 'content/categorias.json'))) {
     const temArtigos = pub.some((p) => p.categoria === c.slug);

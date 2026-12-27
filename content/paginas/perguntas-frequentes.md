@@ -13,7 +13,7 @@ Exatamente como quer que fiquem, com os acentos e as maiúsculas. Antes de come�
 
 ## Com quanta antecedência devo encomendar?
 
-{{prazo}} Tudo é feito à mão: quanto mais cedo nos disser a data da celebração, melhor.
+{{prazo}} Tudo é feito ou personalizado à mão: quanto mais cedo nos disser a data da celebração, melhor.
 
 ## Os preços são por unidade?
 

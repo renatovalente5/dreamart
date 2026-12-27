@@ -3,6 +3,7 @@
 import { esc, euros, precoDe, markdown, textoSimples, resumir, numeroWhatsApp, numeroLegivel, notaChamada, moradaCompleta } from './util.mjs';
 import { ico, arco } from './icones.mjs';
 import { tituloDoSeparador, tituloDoArtigo } from '../seo.mjs';
+import { AVISOS } from '../../legal-comum/index.mjs';
 import { numeroPortugues, opcoesDe, personalizacaoDe, quantidadeMinimaDe, temSuplementos, ICONES_CONFIANCA } from '../lib/regras.mjs';
 import {
   imagem, medalhao, preco, promocaoNota, porUnidade, cartao, grelha, pastilhas, circulos, cabecaSeccao, cabecaDePagina,
@@ -262,6 +263,23 @@ export function fabricanteDoArtigo(p) {
 /* Os avisos de segurança (e os perigos) de um artigo: um por linha do campo. */
 const linhasDe = (v) => String(typeof v === 'string' ? v : '').split(/\n+/).map((t) => t.trim()).filter(Boolean);
 export const avisosDoArtigo = (p) => linhasDe(p.avisos);
+/* Os cuidados que a peça pede pelo que é (os mesmos dos Termos: velas, o que não se come, os ímanes): vão na ficha
+   enquanto o painel não disser outros avisos (Regulamento (UE) 2023/988, art. 19.º, d)). */
+export function cuidadosDoArtigo(p) {
+  const texto = `${p.nome || ''} ${p.resumo || ''} ${(p.inclui || []).join(' ')}`;
+  return [
+    /\bvelas?\b/i.test(texto) && AVISOS['vela-enfeitada'],
+    /\bsabonetes?\b|\bgesso perfumado\b/i.test(texto) && AVISOS['nao-se-come'],
+    /\b(ambientador|mikado)\b/i.test(texto) && AVISOS.ambientador,
+    /(^|[^a-zà-ú])ímane?s?(?![a-zà-ú])/i.test(texto) && AVISOS.iman,
+  ].filter(Boolean);
+}
+/* O que a Dream Art compra feito e personaliza (o rótulo, o laço, a tampa, a cinta): dizer «Feito à mão por» era dizer
+   que o fabrica. Com o fabricante preenchido no painel, a ficha diz o fabricante. */
+export const COMPRADAS_FEITAS = new Set([
+  'vinho-do-porto', 'tablete-de-chocolate-personalizada', 'drageias-de-chocolate', 'pote-de-gomas-acucaradas', 'pote-de-mel-com-colher',
+  'bolas-de-sabao', 'caixa-de-lapis-e-bloco', 'yo-yo-de-madeira', 'jogo-do-galo', 'domino', 'leque-de-madeira', 'porta-chaves-abre-latas',
+]);
 export const perigosDoArtigo = (p) => linhasDe(p.perigos);
 
 /* A morada de quem faz as peças: sem a rua (ainda não dita), na pré-visualização vai a marca
@@ -303,7 +321,7 @@ export function produto(ctx, p) {
   /* A informação legal do artigo, só quando está preenchida no painel (22 out 2026, grupo 1 da
      auditoria legal): avisos de segurança e perigos (um por linha), a idade recomendada, «Não é um
      brinquedo» e a referência. */
-  const avisos = avisosDoArtigo(p);
+  const avisos = avisosDoArtigo(p).length ? avisosDoArtigo(p) : cuidadosDoArtigo(p);
   const perigos = perigosDoArtigo(p);
   const infoLegal = avisos.length || perigos.length || p.idade || p.naoBrinquedo === true || p.referencia ? `<div class="ficha__bloco ficha__legal">
     ${avisos.length ? `<h2 class="ficha__subtitulo">Avisos de segurança</h2><ul role="list">${avisos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
@@ -324,7 +342,7 @@ export function produto(ctx, p) {
       <p><strong>Prazo:</strong> ${en.prazo ? esc(en.prazo) : ctx.marcador('quanto tempo leva a fazer e a entregar')}</p>
       <p><strong>Portes:</strong> ${portes}${levantamento ? ` · ${esc(levantamento.curto)}: ${en.levantamento ? 'sem portes' : ctx.marcador('se fazem levantamento e como se combina')}` : ''}.${en.portesNota ? ` ${esc(en.portesNota)}` : ''}</p>
       <p><strong>Pagamento:</strong> ${en.pagamento ? esc(en.pagamento) : ctx.marcador('as formas de pagamento')}</p>
-      ${personalizacaoDe(p).length ? '<p>Peça personalizada: não tem direito de livre resolução.</p>' : ''}
+      <p>${personalizacaoDe(p).length ? 'Peça personalizada: não tem direito de livre resolução.' : `O prazo para desistir da compra é de 14 dias, a contar da entrega. <a href="${ctx.url('/desistir/')}">As condições</a>.`}</p>
     </div>
   </details>`;
 
@@ -357,7 +375,7 @@ export function produto(ctx, p) {
         ${medidas}
         ${infoLegal}
         ${entrega}
-        <p class="ficha__feito">${ico('mao')}<span><strong>Feito à mão por</strong> ${feito}</span></p>
+        <p class="ficha__feito">${ico('mao')}<span><strong>${fab ? 'Fabricante:' : COMPRADAS_FEITAS.has(p.slug) ? 'Personalizado por' : 'Feito à mão por'}</strong> ${feito}</span></p>
       </div>
     </div>
   </div>
