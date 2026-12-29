@@ -23,6 +23,7 @@
 // ficheiro não muda o gerador). Correm como os outros mas não param a publicação; quando o defeito for
 // corrigido passam, e o registo diz que se podem passar a teste normal.
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -607,6 +608,20 @@ await construcao('a desistência sem frases que empurram o cliente para desistir
     assert.doesNotMatch(main(rel), /(?<!in)justifica|motivo|basta|como desistir|vê como|veja como/i, `${rel}: uma frase que empurra para desistir`);
   }
   assert.match(main('termos-e-condicoes'), /Para desistir, diga-nos pelo WhatsApp, por email/);
+});
+/* (29 dez 2026, o Renato) O separador e o ecrã do iPhone levam só o símbolo do logótipo (o «D» com as flores):
+   o logótipo inteiro não se lê a 16 px. O resumo no nome, senão quem já cá esteve fica cerca de uma semana com
+   o antigo; e o do iPhone sem transparência, que ele pinta de preto. */
+await construcao('os ícones do separador e do iPhone são os de media/marca, com o resumo no nome', () => {
+  const { pasta } = construida('agora');
+  const html = lerSaida(pasta, 'index.html');
+  for (const [k, liga] of [[32, 'rel="icon" type="image/png" sizes="32x32"'], [48, 'rel="icon" type="image/png" sizes="48x48"'], ['apple', 'rel="apple-touch-icon"']]) {
+    const feito = fs.readFileSync(path.join(pasta, `media/marca/icone-${k}.png`));
+    const nome = `icone-${crypto.createHash('sha256').update(feito).digest('hex').slice(0, 10)}-${k}.png`;
+    assert.ok(html.includes(`<link ${liga} href="/dreamart/assets/img/${nome}">`), `a página não pede o media/marca/icone-${k}.png`);
+    assert.ok(feito.equals(fs.readFileSync(path.join(pasta, '_site', 'assets/img', nome))), `${nome}: não é o de media/marca`);
+    if (k === 'apple') assert.equal(feito[25] & 4, 0, 'o ícone do iPhone tem transparência');
+  }
 });
 await construcao('na pré-visualização do conteúdo de agora, cada dado legal por dizer está «[por confirmar: …]» nos termos, e um dado já dito não', () => {
   const { pasta } = construida('agora');
